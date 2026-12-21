@@ -1,0 +1,362 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ТАПОЧКИ РУЧНОЙ РАБОТЫ — ноги скажут спасибо</title>
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --ink: #1d1d1f;
+      --ink-soft: #57575c;
+      --line: #e4e2dd;
+      --accent: #2f6f4f;
+      --accent-soft: #eaf3ee;
+      --radius: 16px;
+      --shadow: 0 1px 2px rgba(0, 0, 0, .04), 0 8px 24px rgba(0, 0, 0, .06);
+      --maxw: 780px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      padding: 0 20px 72px;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+        "Helvetica Neue", Arial, "Noto Sans", sans-serif;
+      font-size: 17px;
+      line-height: 1.65;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Единая колонка: центрируем все прямые потомки body */
+    body > * {
+      width: 100%;
+      max-width: var(--maxw);
+      margin-inline: auto;
+    }
+
+    h1 {
+      margin: 56px auto 8px;
+      font-size: clamp(28px, 5vw, 46px);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      font-weight: 800;
+      text-wrap: balance;
+    }
+
+    h1 + p {
+      margin: 0 auto 28px;
+      color: var(--ink-soft);
+      font-size: 14px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+    }
+
+    h2 {
+      margin: 64px auto 12px;
+      font-size: clamp(22px, 3.2vw, 30px);
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      font-weight: 750;
+      text-wrap: balance;
+      scroll-margin-top: 24px;
+      padding-bottom: 10px;
+      border-bottom: 1px solid var(--line);
+    }
+
+    h3 {
+      margin: 28px auto 6px;
+      font-size: 19px;
+      line-height: 1.3;
+      font-weight: 700;
+    }
+
+    p { margin: 0 auto 14px; max-width: 68ch; }
+
+    /* Навигация: строка пилюль */
+    h1 ~ p:nth-of-type(2) {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin: 0 auto 8px;
+      max-width: var(--maxw);
+    }
+
+    h1 ~ p:nth-of-type(2) a {
+      display: inline-block;
+      padding: 7px 14px;
+      border: 1px solid var(--line);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 15px;
+      text-decoration: none;
+      transition: border-color .18s ease, background .18s ease,
+        color .18s ease, transform .18s ease;
+    }
+
+    h1 ~ p:nth-of-type(2) a:hover,
+    h1 ~ p:nth-of-type(2) a:focus-visible {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+      transform: translateY(-1px);
+    }
+
+    /* Разделители превращаем в вертикальные отступы */
+    hr {
+      margin: 56px auto;
+      border: 0;
+      border-top: 1px solid var(--line);
+      max-width: var(--maxw);
+    }
+
+    a { color: var(--accent); }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 8px;
+    }
+
+    ul {
+      margin: 8px auto 8px;
+      padding: 4px 4px 4px 40px;
+      max-width: 68ch;
+    }
+
+    li { margin-bottom: 8px; }
+    li::marker { color: var(--accent); }
+
+    /* Кнопка */
+    button {
+      display: inline-block;
+      margin: 20px auto 0;
+      padding: 14px 28px;
+      border: 0;
+      border-radius: 12px;
+      background: var(--accent);
+      color: #fff;
+      font: inherit;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      cursor: pointer;
+      box-shadow: 0 6px 18px rgba(47, 111, 79, .28);
+      transition: transform .18s ease, box-shadow .18s ease,
+        background .18s ease;
+    }
+
+    button:hover {
+      background: #26603f;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 24px rgba(47, 111, 79, .34);
+    }
+
+    button:active { transform: translateY(0); }
+
+    /* Таблица цен как карточка */
+    table {
+      width: 100%;
+      max-width: var(--maxw);
+      margin: 16px auto 14px;
+      border-collapse: collapse;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      overflow: hidden;
+      box-shadow: var(--shadow);
+      font-size: 16px;
+    }
+
+    thead th {
+      padding: 14px 16px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      font-size: 13px;
+      letter-spacing: .07em;
+      text-transform: uppercase;
+      text-align: left;
+      border-bottom: 1px solid var(--line);
+    }
+
+    tbody td {
+      padding: 14px 16px;
+      border-top: 1px solid var(--line);
+      vertical-align: top;
+    }
+
+    tbody tr:first-child td { border-top: 0; }
+    tbody tr:hover { background: #fbfbf9; }
+
+    tbody td:last-child {
+      white-space: nowrap;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Отзывы: карточки (структуры не меняем, стилизуем абзацы) */
+    #reviews ~ p {
+      margin: 0 auto 12px;
+      padding: 18px 22px;
+      max-width: var(--maxw);
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-left: 4px solid var(--accent);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      font-size: 16.5px;
+      line-height: 1.6;
+    }
+
+    #reviews ~ p:nth-of-type(n + 4) {
+      border-left-color: #c9c7c2;
+      color: var(--ink-soft);
+    }
+
+    /* FAQ: вопросы-ответы как аккуратные блоки */
+    h2:not([id]) ~ p b {
+      display: block;
+      margin-top: 22px;
+      font-size: 17px;
+      font-weight: 700;
+    }
+
+    h2:not([id]) ~ p {
+      margin: 0 auto 16px;
+      padding-left: 16px;
+      border-left: 3px solid var(--accent-soft);
+      color: var(--ink-soft);
+      font-size: 16px;
+    }
+
+    /* Контакты */
+    #contacts ~ p {
+      margin: 0 auto 10px;
+      padding: 14px 18px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      max-width: var(--maxw);
+      font-size: 16px;
+    }
+
+    /* Подвал */
+    body > p:last-of-type {
+      margin-top: 8px;
+      padding-top: 20px;
+      color: var(--ink-soft);
+      font-size: 14.5px;
+      border-top: 1px solid var(--line);
+    }
+
+    /* --- Адаптив --- */
+    @media (max-width: 640px) {
+      body { padding: 0 14px 56px; font-size: 16px; }
+      h1 { margin-top: 36px; }
+      h2 { margin-top: 44px; }
+      h1 ~ p:nth-of-type(2) a { font-size: 14px; padding: 6px 12px; }
+      table { font-size: 15px; border-radius: 12px; }
+      thead th { padding: 11px 12px; font-size: 12px; }
+      tbody td { padding: 11px 12px; }
+      tbody td:last-child { white-space: normal; }
+      #reviews ~ p { padding: 14px 16px; font-size: 15px; }
+      button { width: 100%; max-width: 340px; }
+    }
+
+    @media (max-width: 420px) {
+      table, thead, tbody, tr, td, th { display: block; width: 100%; }
+      thead { display: none; }
+      tbody tr {
+        padding: 12px 14px;
+        border-top: 1px solid var(--line);
+      }
+      tbody tr:first-child { border-top: 0; }
+      tbody td {
+        padding: 4px 0;
+        border: 0;
+      }
+      tbody td:first-child { font-weight: 700; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      * { transition: none !important; }
+    }
+  </style>
+</head>
+<body>
+  <h1>ТАПОЧКИ РУЧНОЙ РАБОТЫ</h1>
+  <p>ОФИЦИАЛЬНЫЙ САЙТ. Других сайтов у нас нет.</p>
+  <p><a href="#about">О нас</a> | <a href="#services">Тапочки</a> | <a href="#prices">Цены на тапочки</a> | <a href="#reviews">Люди в тапочках</a> | <a href="#contacts">Где тапочки</a></p>
+
+  <h2>ВАШИ НОГИ ЕЩЁ НЕ ДОМА? МЫ ИДЁМ К ВАМ</h2>
+  <p>Делаем тапочки руками. Надевать на ноги. Просьба не путать.</p>
+  <p>Мягкие. Тёплые. Есть левый. Есть правый. Можно сразу оба.</p>
+  <p><b>АКЦИЯ!!!</b> При покупке пары — второй тапок уже в паре.</p>
+  <button type="button" onclick="document.getElementById('contacts').scrollIntoView()">Я ГОТОВ К ТАПОЧКАМ</button>
+  <hr>
+
+  <h2 id="about">О НАШЕЙ КОМПАНИИ</h2>
+  <p>«ТАПОЧКИ РУЧНОЙ РАБОТЫ» — небольшая мастерская домашней обуви. Подбираем материалы, шьём и проверяем каждую пару вручную. Наши тапочки рассчитаны на долгие вечера дома, холодный пол и маршрут до кухни, который за день набирает приличный километраж.</p>
+  <p>Наши преимущества:</p>
+  <ul>
+    <li>Каждый тапок побывал в руках человека</li>
+    <li>Подходят для маршрута диван — холодильник — диван</li>
+    <li>Не требуют зарядки и регистрации</li>
+    <li>Размеры от «нормально» до «а побольше есть?»</li>
+    <li>Ни один тапок не сгенерирован нейросетью. За этот сайт не ручаемся</li>
+  </ul>
+
+  <h2 id="services">Наш тапочный ассортимент</h2>
+  <h3>«Домашний директор»</h3>
+  <p>Для тех, кто принимает серьёзные решения лёжа. В этих тапочках фраза «кто опять не выключил свет» звучит убедительнее.</p>
+  <h3>«Гость ненадолго»</h3>
+  <p>Гостевые тапочки. Удобные, но без лишнего гостеприимства. После третьей чашки чая можно выразительно посмотреть на часы.</p>
+  <h3>«Вынесу мусор и вернусь»</h3>
+  <p>Для коротких экспедиций за пределы квартиры. В магазин в них идти не планировали, но жизнь сложная.</p>
+  <h3>Индивидуальный заказ</h3>
+  <p>Вышьем имя, инициалы или «ЭТО МОИ». Последний вариант особенно популярен в больших семьях.</p>
+
+  <h2 id="prices">Прайс лист</h2>
+  <table border="1">
+    <thead><tr><th>Название</th><th>Что входит</th><th>Цена</th></tr></thead>
+    <tbody>
+      <tr><td>Базовые «Шлёп»</td><td>Два тапка. Всё честно</td><td>999 руб.</td></tr>
+      <tr><td>Премиальные «Шлёп-шлёп»</td><td>Два тапка с помпонами. Уже статус</td><td>1999 руб.</td></tr>
+      <tr><td>VIP «Не трогай, это папины»</td><td>Именная вышивка и уважение в прихожей</td><td>2999 руб.</td></tr>
+    </tbody>
+  </table>
+  <p>Цена указана за пару. Ноги в комплект не входят. Рассрочка: сначала надеваете левый, потом правый.</p>
+
+  <h2 id="reviews">Отзывы наших клиентов</h2>
+  <p>«Покупал для дома. Теперь домой хочется». — Валерий, 43 года</p>
+  <p>«Заказала мужу. Носит. Мужа тоже пока оставила». — Ирина</p>
+  <p>«Один утащил. За вторым вернусь». — Барсик, отзыв оставлен без согласования</p>
+  <p>«Сайт ужасный, тапочки хорошие». — Единственный человек, который написал по существу</p>
+
+  <h2>Частые вопросы</h2>
+  <p><b>Почему ручной работы, если для ног?</b><br>Этот вопрос передан руководству. Руководство вздохнуло.</p>
+  <p><b>Можно носить на улице?</b><br>Мы не ваша мама. Но мама бы не одобрила.</p>
+  <p><b>Можно заказать один тапок?</b><br>Можно. Второй будет скучать у нас.</p>
+  <p><b>Как выбрать размер?</b><br>Посмотрите на ногу. Теперь на размер обуви. Лучше всё-таки на размер обуви.</p>
+  <p><b>Почему сайт без дизайна?</b><br>Весь бюджет ушёл в подошву.</p>
+
+  <h2 id="contacts">Контакты</h2>
+  <p>Адрес: город Мухосранск, Тапочный переулок, дом 2, дверь с ковриком «ВЫТИРАЙТЕ НОГИ».</p>
+  <p>Телефон: +7 (000) 000-00-00</p>
+  <p>Электронная почта: shlep@tapochki.example</p>
+  <p>Режим работы: пн–пт, с 10:00 до 18:00. С 13:00 до 14:00 снимаем тапочки со стола и обедаем.</p>
+  <p>Доставка обсуждается по телефону. Если живёте через стенку — постучите.</p>
+  <hr>
+  <p>ТАПОЧКИ РУЧНОЙ РАБОТЫ. Все ноги защищены. <a href="#">Наверх, пока не остыли пятки</a></p>
+</body>
+</html>

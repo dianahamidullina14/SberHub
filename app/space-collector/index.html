@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Космический сборщик</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="wrap">
+    <canvas id="game" width="800" height="500"></canvas>
+    <div id="hud">
+      <span>Счёт: <b id="score">0</b></span>
+      <span>Уровень: <b id="level">1</b></span>
+      <span>Жизни: <b id="lives">❤❤❤</b></span>
+    </div>
+    <div id="overlay">
+      <h1>Космический сборщик</h1>
+      <p>Стрелки или WASD — управление кораблём.<br>Собирай звёзды, уклоняйся от астероидов.<br><br><small>Пробел — пауза, Enter — старт/перезапуск</small></p>
+      <button id="startBtn">Начать игру</button>
+    </div>
+  </div>
+  <script src="game.js"></script>
+</body>
+</html>

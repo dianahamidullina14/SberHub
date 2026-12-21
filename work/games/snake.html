@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Змейка</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 140px 240px 90px 15px;
+      background: repeating-linear-gradient(
+        45deg,
+        #ff00ff 0 30px,
+        #39ff14 30px 60px,
+        #00e5ff 60px 90px,
+        #fffb00 90px 120px
+      );
+      color: #ff1493;
+      font-family: "Comic Sans MS", "Comic Sans", cursive;
+      font-size: 26px;
+      letter-spacing: 2px;
+    }
+    main { max-width: 420px; margin: 0 0 0 170px; }
+    h1 {
+      margin: 0 0 8px;
+      font-size: 68px;
+      color: #fffb00;
+      text-shadow: 6px 6px 0 #7b00ff;
+      animation: blink 0.35s steps(1, end) infinite;
+      text-decoration: underline wavy #ff00ff 6px;
+    }
+    @keyframes blink {
+      0%, 49% { opacity: 1; color: #fffb00; }
+      50%, 100% { opacity: 0.15; color: #ff00ff; }
+    }
+    .score { font-size: 40px; font-weight: bold; color: #00e5ff; margin: 70px 0 55px 40px; }
+    canvas {
+      display: block;
+      width: 700px;
+      height: 700px;
+      max-width: none;
+      border: 16px groove #ff00ff;
+      outline: 10px dashed #39ff14;
+      outline-offset: 8px;
+      background: #fff;
+    }
+    .controls { display: flex; gap: 90px; margin: 80px 0 0 130px; }
+    button {
+      padding: 28px 44px;
+      border: 9px dotted #7b00ff;
+      border-radius: 0;
+      background: #39ff14;
+      color: #ff00ff;
+      font: inherit;
+      font-size: 30px;
+      cursor: pointer;
+      transform: rotate(-4deg);
+    }
+    button:disabled { opacity: .45; cursor: default; }
+    button:focus-visible { outline: 3px solid #d26a16; outline-offset: 3px; }
+    .hint { color: #7b00ff; font-size: 22px; line-height: 2.4; margin: 65px 0 0 200px; }
+    #status { min-height: 24px; margin: 40px 0 0 90px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Змейка</h1>
+    <p>Собирайте еду. Не врезайтесь в стены и в себя.</p>
+    <p class="score">Счёт: <span id="score">0</span></p>
+    <canvas id="board" width="400" height="400" aria-label="Игровое поле змейки">
+      Для игры нужен браузер с поддержкой canvas и JavaScript.
+    </canvas>
+    <div class="controls">
+      <button id="start" type="button">Начать</button>
+      <button id="pause" type="button" disabled>Пауза</button>
+    </div>
+    <p id="status" role="status">Нажмите «Начать» или Enter.</p>
+    <p class="hint">Стрелки или WASD — движение. Пробел — пауза. Enter — новая игра.</p>
+  </main>
+
+  <script>
+    // Основные параметры игры можно менять здесь.
+    const GRID_SIZE = 20;
+    const TICK_MS = 160;
+    const canvas = document.getElementById('board');
+    const context = canvas.getContext('2d');
+    const cellSize = canvas.width / GRID_SIZE;
+    const scoreLabel = document.getElementById('score');
+    const statusLabel = document.getElementById('status');
+    const startButton = document.getElementById('start');
+    const pauseButton = document.getElementById('pause');
+
+    let snake;
+    let direction;
+    let food;
+    let score;
+    let phase;
+    let turnQueued;
+
+    function sameCell(a, b) {
+      return a.x === b.x && a.y === b.y;
+    }
+
+    function placeFood() {
+      const freeCells = [];
+      for (let y = 0; y < GRID_SIZE; y++) {
+        for (let x = 0; x < GRID_SIZE; x++) {
+          const cell = { x, y };
+          if (!snake.some(part => sameCell(part, cell))) freeCells.push(cell);
+        }
+      }
+      return freeCells.length ? freeCells[Math.floor(Math.random() * freeCells.length)] : null;
+    }
+
+    function resetGame() {
+      snake = [{ x: 10, y: 10 }, { x: 9, y: 10 }, { x: 8, y: 10 }];
+      direction = { x: 1, y: 0 };
+      score = 0;
+      phase = 'ready';
+      turnQueued = false;
+      food = placeFood();
+      scoreLabel.textContent = score;
+      draw();
+    }
+
+    function startGame() {
+      resetGame();
+      phase = 'running';
+      startButton.textContent = 'Заново';
+      pauseButton.textContent = 'Пауза';
+      pauseButton.disabled = false;
+      statusLabel.textContent = 'Игра идёт.';
+      draw();
+    }
+
+    function togglePause() {
+      if (phase !== 'running' && phase !== 'paused') return;
+      phase = phase === 'running' ? 'paused' : 'running';
+      pauseButton.textContent = phase === 'paused' ? 'Продолжить' : 'Пауза';
+      statusLabel.textContent = phase === 'paused' ? 'Пауза.' : 'Игра идёт.';
+      draw();
+    }
+
+    function finishGame(won = false) {
+      phase = won ? 'won' : 'over';
+      pauseButton.disabled = true;
+      statusLabel.textContent = won ? 'Вы заполнили всё поле. Победа!' : 'Игра окончена. Попробуйте ещё раз!';
+      draw();
+    }
+
+    function changeDirection(next) {
+      if (phase !== 'running' || turnQueued) return;
+      // За один ход разрешён один поворот; разворот в собственное тело запрещён.
+      if (next.x === -direction.x && next.y === -direction.y) return;
+      if (sameCell(next, direction)) return;
+      direction = next;
+      turnQueued = true;
+    }
+
+    function tick() {
+      if (phase !== 'running') return;
+      const head = { x: snake[0].x + direction.x, y: snake[0].y + direction.y };
+      const eating = sameCell(head, food);
+      // При обычном движении хвост освобождает свою клетку в этот же ход.
+      const body = eating ? snake : snake.slice(0, -1);
+      if (head.x < 0 || head.y < 0 || head.x >= GRID_SIZE || head.y >= GRID_SIZE ||
+          body.some(part => sameCell(part, head))) {
+        finishGame();
+        return;
+      }
+      snake.unshift(head);
+      if (eating) {
+        score += 1;
+        scoreLabel.textContent = score;
+        food = placeFood();
+        if (food === null) {
+          finishGame(true);
+          return;
+        }
+      } else {
+        snake.pop();
+      }
+      turnQueued = false;
+      draw();
+    }
+
+    function draw() {
+      context.fillStyle = '#ffffff';
+      context.fillRect(0, 0, canvas.width, canvas.height);
+      context.strokeStyle = '#eef2e8';
+      context.lineWidth = 1;
+      for (let i = 1; i < GRID_SIZE; i++) {
+        context.beginPath();
+        context.moveTo(i * cellSize, 0);
+        context.lineTo(i * cellSize, canvas.height);
+        context.moveTo(0, i * cellSize);
+        context.lineTo(canvas.width, i * cellSize);
+        context.stroke();
+      }
+      if (food) {
+        context.fillStyle = '#d26a16';
+        context.fillRect(food.x * cellSize + 3, food.y * cellSize + 3, cellSize - 6, cellSize - 6);
+      }
+      snake.forEach((part, index) => {
+        context.fillStyle = index === 0 ? '#233323' : '#608d42';
+        context.fillRect(part.x * cellSize + 1, part.y * cellSize + 1, cellSize - 2, cellSize - 2);
+      });
+      const labels = { ready: 'ЗМЕЙКА', paused: 'ПАУЗА', over: 'ИГРА ОКОНЧЕНА', won: 'ПОБЕДА!' };
+      if (labels[phase]) {
+        context.fillStyle = 'rgba(255, 255, 255, 0.92)';
+        context.fillRect(0, 160, canvas.width, 80);
+        context.fillStyle = '#233323';
+        context.font = 'bold 24px sans-serif';
+        context.textAlign = 'center';
+        context.fillText(labels[phase], canvas.width / 2, 210);
+      }
+    }
+
+    const keyDirections = {
+      ArrowUp: { x: 0, y: -1 }, KeyW: { x: 0, y: -1 },
+      ArrowDown: { x: 0, y: 1 }, KeyS: { x: 0, y: 1 },
+      ArrowLeft: { x: -1, y: 0 }, KeyA: { x: -1, y: 0 },
+      ArrowRight: { x: 1, y: 0 }, KeyD: { x: 1, y: 0 }
+    };
+    document.addEventListener('keydown', event => {
+      if (keyDirections[event.code]) {
+        event.preventDefault();
+        changeDirection(keyDirections[event.code]);
+      } else if (event.code === 'Space') {
+        event.preventDefault();
+        if (!event.repeat) togglePause();
+      } else if (event.code === 'Enter') {
+        event.preventDefault();
+        if (!event.repeat) startGame();
+      }
+    });
+    startButton.addEventListener('click', startGame);
+    pauseButton.addEventListener('click', togglePause);
+    window.addEventListener('blur', () => {
+      if (phase === 'running') togglePause();
+    });
+
+    resetGame();
+    setInterval(tick, TICK_MS);
+  </script>
+</body>
+</html>
